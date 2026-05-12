@@ -1,6 +1,28 @@
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
+def resolveBuildConfigPackage() {
+    if (project.hasProperty("buildConfigPackage")) {
+        return project.buildConfigPackage
+    }
+
+    def androidExtension = project.extensions.findByName("android")
+    if (androidExtension == null) {
+        return null
+    }
+
+    if (androidExtension.hasProperty("namespace")) {
+        return androidExtension.namespace
+    }
+
+    def defaultConfig = androidExtension.defaultConfig
+    if (defaultConfig != null && defaultConfig.hasProperty("applicationId")) {
+        return defaultConfig.applicationId
+    }
+
+    return null
+}
+
 // might need to add better flavor detection
 // https://stackoverflow.com/questions/30621183/how-to-get-current-flavor-in-gradle
 def getCurrentFlavor() {
@@ -70,6 +92,11 @@ loadDotEnv()
 
 android {
     defaultConfig {
+        def buildConfigPackage = resolveBuildConfigPackage()
+        if (buildConfigPackage) {
+            resValue "string", "build_config_package", "$buildConfigPackage"
+        }
+
         project.env.each { k, v ->
             def escaped = v.replaceAll("%", "\\\\u0025")
             buildConfigField "String", k, "\"$v\""

@@ -86,6 +86,13 @@ defaultConfig {
 }
 ```
 
+On newer Android Gradle Plugin versions that use `namespace`, `flutter_config` will try to infer this value from the module namespace automatically. If your setup generates `BuildConfig` in a different package, you can still override it explicitly with either the `resValue` above or:
+
+```
+project.ext.buildConfigPackage = "com.example.your_package"
+apply from: project(':flutter_config').projectDir.getPath() + "/dotenv.gradle"
+```
+
 ## Note
 
 All variables are strings, so you may need to cast them. For instance, in Gradle:
